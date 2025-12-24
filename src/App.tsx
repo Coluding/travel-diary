@@ -9,8 +9,12 @@ import { Modal } from './components/ui/Modal';
 import { EntryForm } from './components/entry/EntryForm';
 import { EntryDetail } from './components/entry/EntryDetail';
 import { UserFilter } from './components/ui/UserFilter';
+import { JourneyFilter } from './components/ui/JourneyFilter';
+import { JourneyManager } from './components/journey/JourneyManager';
+import { AIPanel } from './components/ai/AIPanel';
 import { Slideshow } from './components/slideshow/Slideshow';
 import { useEntries, useCreateEntry, useDeleteEntry } from './hooks/useEntries';
+import { useJourneys } from './hooks/useJourneys';
 import type { ViewType, TravelEntry, NewTravelEntry } from './lib/types';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Play } from 'lucide-react';
@@ -27,19 +31,32 @@ const queryClient = new QueryClient({
 function AppContent() {
   const [currentView, setCurrentView] = useState<ViewType>('recent');
   const [isNewEntryModalOpen, setIsNewEntryModalOpen] = useState(false);
+  const [isJourneyManagerOpen, setIsJourneyManagerOpen] = useState(false);
+  const [isAIPanelOpen, setIsAIPanelOpen] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<TravelEntry | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedJourneyId, setSelectedJourneyId] = useState<string | null>(null);
   const [isSlideshowOpen, setIsSlideshowOpen] = useState(false);
 
   const { data: entries = [], isLoading } = useEntries();
+  const { data: journeys = [] } = useJourneys();
   const createEntry = useCreateEntry();
   const deleteEntry = useDeleteEntry();
 
-  // Filter entries by selected user
+  // Filter entries by selected user and journey
   const filteredEntries = useMemo(() => {
-    if (selectedUserId === null) return entries;
-    return entries.filter(entry => entry.user_id === selectedUserId);
-  }, [entries, selectedUserId]);
+    let filtered = entries;
+
+    if (selectedUserId !== null) {
+      filtered = filtered.filter(entry => entry.user_id === selectedUserId);
+    }
+
+    if (selectedJourneyId !== null) {
+      filtered = filtered.filter(entry => entry.journey_id === selectedJourneyId);
+    }
+
+    return filtered;
+  }, [entries, selectedUserId, selectedJourneyId]);
 
   const handleCreateEntry = async (newEntry: NewTravelEntry) => {
     try {
@@ -78,12 +95,18 @@ function AppContent() {
 
     return (
       <div>
-        {/* User Filter and Slideshow Button */}
+        {/* Filters and Slideshow Button */}
         <div className="max-w-7xl mx-auto px-4 pt-4 flex flex-wrap items-center justify-between gap-4">
-          <UserFilter
-            selectedUserId={selectedUserId}
-            onUserChange={setSelectedUserId}
-          />
+          <div className="flex flex-wrap items-center gap-4">
+            <UserFilter
+              selectedUserId={selectedUserId}
+              onUserChange={setSelectedUserId}
+            />
+            <JourneyFilter
+              selectedJourneyId={selectedJourneyId}
+              onJourneyChange={setSelectedJourneyId}
+            />
+          </div>
           <button
             onClick={() => setIsSlideshowOpen(true)}
             className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors shadow-md hover:shadow-lg font-medium"
@@ -95,7 +118,7 @@ function AppContent() {
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={`${currentView}-${selectedUserId}`}
+            key={`${currentView}-${selectedUserId}-${selectedJourneyId}`}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -125,8 +148,30 @@ function AppContent() {
       currentView={currentView}
       onViewChange={setCurrentView}
       onNewEntry={() => setIsNewEntryModalOpen(true)}
+      onManageJourneys={() => setIsJourneyManagerOpen(true)}
+      onOpenAI={() => setIsAIPanelOpen(true)}
     >
       {renderView()}
+
+      {/* AI Panel */}
+      <AIPanel
+        isOpen={isAIPanelOpen}
+        onClose={() => setIsAIPanelOpen(false)}
+        entries={entries}
+        journeys={journeys}
+      />
+
+      {/* Journey Manager Modal */}
+      <Modal
+        isOpen={isJourneyManagerOpen}
+        onClose={() => setIsJourneyManagerOpen(false)}
+        title="Reisen verwalten"
+        size="lg"
+      >
+        <div className="p-6">
+          <JourneyManager />
+        </div>
+      </Modal>
 
       {/* New Entry Modal */}
       <Modal

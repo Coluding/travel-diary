@@ -1,8 +1,9 @@
 import type { TravelEntry } from '../../lib/types';
 import { Card } from '../ui/Card';
 import { formatDate } from '../../utils/dateFormatters';
-import { MapPin, Calendar } from 'lucide-react';
+import { MapPin, Calendar, Map } from 'lucide-react';
 import { getUserById } from '../../lib/users';
+import { useJourneys } from '../../hooks/useJourneys';
 
 interface EntryCardProps {
   entry: TravelEntry;
@@ -13,6 +14,8 @@ interface EntryCardProps {
 export function EntryCard({ entry, onClick, compact = false }: EntryCardProps) {
   const firstPhoto = entry.photos?.[0];
   const user = getUserById(entry.user_id);
+  const { data: journeys = [] } = useJourneys();
+  const journey = journeys.find(j => j.id === entry.journey_id);
 
   if (compact) {
     return (
@@ -26,7 +29,7 @@ export function EntryCard({ entry, onClick, compact = false }: EntryCardProps) {
             />
           )}
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h3 className="font-semibold text-primary-900 truncate">{entry.title}</h3>
               {user && (
                 <span
@@ -34,6 +37,15 @@ export function EntryCard({ entry, onClick, compact = false }: EntryCardProps) {
                   style={{ backgroundColor: user.color }}
                 >
                   {user.name}
+                </span>
+              )}
+              {journey && (
+                <span
+                  className="flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-medium flex items-center gap-1"
+                  style={{ backgroundColor: journey.color + '20', color: journey.color }}
+                >
+                  <Map className="w-3 h-3" />
+                  {journey.name}
                 </span>
               )}
             </div>
@@ -68,7 +80,7 @@ export function EntryCard({ entry, onClick, compact = false }: EntryCardProps) {
         </div>
       )}
       <div className="p-4">
-        <div className="flex items-center gap-2 mb-2">
+        <div className="flex items-center gap-2 mb-2 flex-wrap">
           <h3 className="text-xl font-bold text-primary-900">{entry.title}</h3>
           {!firstPhoto && user && (
             <span
@@ -76,6 +88,15 @@ export function EntryCard({ entry, onClick, compact = false }: EntryCardProps) {
               style={{ backgroundColor: user.color }}
             >
               {user.name}
+            </span>
+          )}
+          {journey && (
+            <span
+              className="px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1"
+              style={{ backgroundColor: journey.color + '20', color: journey.color }}
+            >
+              <Map className="w-3 h-3" />
+              {journey.name}
             </span>
           )}
         </div>

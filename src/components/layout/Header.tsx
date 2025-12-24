@@ -1,12 +1,14 @@
-import { Plane, Plus } from 'lucide-react';
+import { Plane, Plus, Map, Sparkles } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { motion } from 'framer-motion';
 
 interface HeaderProps {
   onNewEntry: () => void;
+  onManageJourneys: () => void;
+  onOpenAI: () => void;
 }
 
-export function Header({ onNewEntry }: HeaderProps) {
+export function Header({ onNewEntry, onManageJourneys, onOpenAI }: HeaderProps) {
   return (
     <motion.header
       initial={{ y: -100 }}
@@ -26,15 +28,36 @@ export function Header({ onNewEntry }: HeaderProps) {
             </div>
           </div>
 
-          {/* New Entry Button */}
-          <Button
-            variant="primary"
-            onClick={onNewEntry}
-            className="flex items-center gap-2"
-          >
-            <Plus className="w-5 h-5" />
-            <span className="hidden sm:inline">Neuer Eintrag</span>
-          </Button>
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={onOpenAI}
+              className="flex items-center gap-2"
+              size="sm"
+              title="AI Travel Assistant"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span className="hidden sm:inline">AI</span>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={onManageJourneys}
+              className="flex items-center gap-2"
+              size="sm"
+            >
+              <Map className="w-4 h-4" />
+              <span className="hidden sm:inline">Reisen</span>
+            </Button>
+            <Button
+              variant="primary"
+              onClick={onNewEntry}
+              className="flex items-center gap-2"
+            >
+              <Plus className="w-5 h-5" />
+              <span className="hidden sm:inline">Neuer Eintrag</span>
+            </Button>
+          </div>
         </div>
       </div>
     </motion.header>

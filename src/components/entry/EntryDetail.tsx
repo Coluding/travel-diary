@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { TravelEntry } from '../../lib/types';
 import { formatDate } from '../../utils/dateFormatters';
-import { MapPin, Calendar, X, ChevronLeft, ChevronRight, User, Trash2 } from 'lucide-react';
+import { MapPin, Calendar, X, ChevronLeft, ChevronRight, User, Trash2, Map } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getUserById } from '../../lib/users';
+import { useJourneys } from '../../hooks/useJourneys';
 
 interface EntryDetailProps {
   entry: TravelEntry;
@@ -13,6 +14,9 @@ interface EntryDetailProps {
 export function EntryDetail({ entry, onDelete }: EntryDetailProps) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const { data: journeys = [] } = useJourneys();
+  const journey = journeys.find(j => j.id === entry.journey_id);
 
   const nextPhoto = () => {
     if (selectedPhotoIndex !== null && entry.photos) {
@@ -61,7 +65,7 @@ export function EntryDetail({ entry, onDelete }: EntryDetailProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-6 text-primary-600">
+        <div className="flex items-center gap-6 text-primary-600 flex-wrap">
           <span className="flex items-center gap-2">
             <Calendar className="w-5 h-5" />
             {formatDate(entry.entry_date)}
@@ -74,6 +78,15 @@ export function EntryDetail({ entry, onDelete }: EntryDetailProps) {
             <span className="flex items-center gap-2">
               <User className="w-5 h-5" />
               von {user.name}
+            </span>
+          )}
+          {journey && (
+            <span
+              className="flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium"
+              style={{ backgroundColor: journey.color + '20', color: journey.color }}
+            >
+              <Map className="w-4 h-4" />
+              {journey.name}
             </span>
           )}
         </div>

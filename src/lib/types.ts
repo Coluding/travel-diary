@@ -6,6 +6,22 @@ export interface User {
   color: string; // For visual distinction in the UI
 }
 
+export interface Journey {
+  id: string;
+  name: string;
+  description: string | null;
+  color: string;
+  user_id: string;
+  created_at: string;
+}
+
+export interface NewJourney {
+  name: string;
+  description?: string;
+  color?: string;
+  user_id: string;
+}
+
 export interface TravelEntry {
   id: string;
   created_at: string;
@@ -17,6 +33,7 @@ export interface TravelEntry {
   longitude: number;
   entry_date: string;
   photos: string[];
+  journey_id: string | null;
 }
 
 export interface NewTravelEntry {
@@ -28,6 +45,7 @@ export interface NewTravelEntry {
   longitude: number;
   entry_date: string;
   photos?: string[];
+  journey_id?: string | null;
 }
 
 export interface Location {

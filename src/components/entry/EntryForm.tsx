@@ -4,7 +4,8 @@ import { Button } from '../ui/Button';
 import { PhotoUpload } from './PhotoUpload';
 import { LocationPicker } from './LocationPicker';
 import { usePhotoUpload } from '../../hooks/usePhotoUpload';
-import { Calendar, FileText, User } from 'lucide-react';
+import { useJourneys } from '../../hooks/useJourneys';
+import { Calendar, FileText, User, Map } from 'lucide-react';
 import { USERS } from '../../lib/users';
 
 interface EntryFormProps {
@@ -20,8 +21,10 @@ export function EntryForm({ onSubmit, onCancel, isSubmitting = false }: EntryFor
   const [entryDate, setEntryDate] = useState(new Date().toISOString().split('T')[0]);
   const [location, setLocation] = useState<Location | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [journeyId, setJourneyId] = useState<string | null>(null);
 
   const { uploadMultiplePhotos, uploading } = usePhotoUpload();
+  const { data: journeys = [] } = useJourneys();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,6 +50,7 @@ export function EntryForm({ onSubmit, onCancel, isSubmitting = false }: EntryFor
         longitude: location.longitude,
         entry_date: entryDate,
         photos: photoUrls,
+        journey_id: journeyId,
       };
 
       onSubmit(newEntry);
@@ -100,6 +104,33 @@ export function EntryForm({ onSubmit, onCancel, isSubmitting = false }: EntryFor
             className="w-full pl-10 pr-4 py-2 border border-primary-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white/90 backdrop-blur-sm text-primary-900 placeholder-primary-400"
             required
           />
+        </div>
+      </div>
+
+      {/* Journey Selection */}
+      <div>
+        <label className="block text-sm font-medium text-primary-700 mb-2">
+          Reise (optional)
+        </label>
+        <div className="relative">
+          <Map className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-primary-400" />
+          <select
+            value={journeyId || ''}
+            onChange={(e) => setJourneyId(e.target.value || null)}
+            className="w-full pl-10 pr-4 py-2 border border-primary-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white/90 backdrop-blur-sm text-primary-900 appearance-none cursor-pointer"
+          >
+            <option value="">Keine Reise</option>
+            {journeys.map((journey) => (
+              <option key={journey.id} value={journey.id}>
+                {journey.name}
+              </option>
+            ))}
+          </select>
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+            <svg className="w-4 h-4 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
         </div>
       </div>
 

@@ -1,8 +1,10 @@
 
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
 import type { TravelEntry } from '../../lib/types';
 import { formatDate } from '../../utils/dateFormatters';
 import { motion } from 'framer-motion';
+import { useJourneys } from '../../hooks/useJourneys';
+import { useMemo } from 'react';
 import 'leaflet/dist/leaflet.css';
 
 interface MapViewProps {
@@ -11,6 +13,27 @@ interface MapViewProps {
 }
 
 export function MapView({ entries, onEntryClick }: MapViewProps) {
+  const { data: journeys = [] } = useJourneys();
+
+  // Group entries by journey and sort by date
+  const journeyRoutes = useMemo(() => {
+    const routes: { [journeyId: string]: { positions: [number, number][]; color: string } } = {};
+
+    journeys.forEach(journey => {
+      const journeyEntries = entries
+        .filter(e => e.journey_id === journey.id)
+        .sort((a, b) => new Date(a.entry_date).getTime() - new Date(b.entry_date).getTime());
+
+      if (journeyEntries.length > 1) {
+        routes[journey.id] = {
+          positions: journeyEntries.map(e => [e.latitude, e.longitude] as [number, number]),
+          color: journey.color,
+        };
+      }
+    });
+
+    return routes;
+  }, [entries, journeys]);
 
   // Calculate center point from all entries
   const center: [number, number] = entries.length > 0
@@ -32,6 +55,20 @@ export function MapView({ entries, onEntryClick }: MapViewProps) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+
+        {/* Journey Routes */}
+        {Object.entries(journeyRoutes).map(([journeyId, route]) => (
+          <Polyline
+            key={journeyId}
+            positions={route.positions}
+            pathOptions={{
+              color: route.color,
+              weight: 3,
+              opacity: 0.7,
+              dashArray: '10, 10',
+            }}
+          />
+        ))}
 
         {entries.map((entry) => (
           <Marker
